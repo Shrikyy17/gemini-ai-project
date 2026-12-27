@@ -11,6 +11,8 @@ st.subheader("Your AI Document Assistant")
 
 st.write("Upload your PDF and ask anything about it!")
 
+st.write("API key loaded:", bool(st.secrets.get("GEMINI_API_KEY")))
+
 # Gemini API connection
 client = genai.Client(
     api_key=st.secrets["GEMINI_API_KEY"]
