@@ -1,18 +1,27 @@
 
 import streamlit as st
 from pypdf import PdfReader
+from google import genai
+
+# Page configuration
+st.set_page_config(page_title="Chat with PDF", page_icon="📚")
 
 st.title("📚 Chat with PDF")
 st.subheader("Your AI Document Assistant")
 
-st.write("Upload your PDF and explore your notes!")
+st.write("Upload your PDF and ask anything about it!")
+
+# Gemini API connection
+client = genai.Client(
+    api_key=st.secrets["GEMINI_API_KEY"]
+)
 
 # Upload PDF
 pdf = st.file_uploader("Upload your PDF", type="pdf")
 
 if pdf is not None:
-    reader = PdfReader(pdf)
 
+    reader = PdfReader(pdf)
     text = ""
 
     for page in reader.pages:
@@ -23,4 +32,42 @@ if pdf is not None:
     st.write("Total pages:", len(reader.pages))
 
     st.subheader("Extracted PDF Text")
-    st.text_area("Your PDF content:", text, height=300)
+    st.text_area("Your PDF content:", text, height=250)
+
+    # Question answering section
+    st.divider()
+    st.subheader("🤖 Ask Questions About Your PDF")
+
+    question = st.text_input(
+        "Enter your question:"
+    )
+
+    if st.button("Ask Gemini"):
+
+        if question.strip():
+
+            with st.spinner("Gemini is thinking..."):
+
+                try:
+                    response = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=f"""
+                        Answer the question using the PDF content below.
+
+                        PDF CONTENT:
+                        {text[:30000]}
+
+                        QUESTION:
+                        {question}
+                        """
+                    )
+
+                    st.subheader("💡 AI Answer")
+                    st.write(response.text)
+
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
+        else:
+            st.warning("Please enter a question.")
+
