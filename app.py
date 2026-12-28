@@ -52,7 +52,7 @@ if pdf is not None:
 
                 try:
                     response = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model="gemini-3.5-flash",
                         contents=f"""
                         Answer the question using the PDF content below.
 
